@@ -5,7 +5,7 @@ import logging
 
 import typer
 
-from sxm import QualitySize, RegionChoice, SXMClient, run_http_server
+from sxm import QualitySize, RegionChoice, SXMClient, OwntoneUpdater, run_http_server
 
 OPTION_USERNAME = typer.Option(
     ..., "--username", "-U", help="SXM username", prompt=True, envvar="SXM_USERNAME"
@@ -43,7 +43,7 @@ OPTION_QUALITY = typer.Option(
     "--quality",
     "-q",
     help="Sets stream qualuty.",
-    envvar="SXM_REGION",
+    envvar="SXM_QUALITY",
 )
 OPTION_PRECACHE = typer.Option(
     True,
@@ -51,6 +51,13 @@ OPTION_PRECACHE = typer.Option(
     "-n",
     help="Turn off precaching AAC chunks",
     envvar="SXM_PRECACHE",
+)
+OPTION_OWNTONE = typer.Option(
+    "",
+    "--owntone",
+    "-o",
+    help="Update an Owntone server with Now Playing info",
+    envvar="SXM_OWNTONE",
 )
 
 
@@ -64,6 +71,7 @@ def main(
     region: RegionChoice = OPTION_REGION,
     quality: QualitySize = OPTION_QUALITY,
     precache: bool = OPTION_PRECACHE,
+    owntone: str = OPTION_OWNTONE,
 ) -> int:
     """SXM proxy command line application."""
 
@@ -72,7 +80,12 @@ def main(
     else:
         logging.basicConfig(level=logging.INFO)
 
-    sxm = SXMClient(username, password, region=region, quality=quality)
+    update_handler = None
+    if owntone:
+        update_handler = OwntoneUpdater(owntone).updateHandler
+
+    sxm = SXMClient(username, password, region=region, quality=quality, update_handler=update_handler)
+
     if do_list:
         l1 = max(len(x.id) for x in sxm.channels)
         l2 = max(len(str(x.channel_number)) for x in sxm.channels)

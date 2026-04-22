@@ -11,6 +11,7 @@ from sxm.client import (
 )
 from sxm.http import make_http_handler, run_http_server
 from sxm.models import QualitySize, RegionChoice
+from sxm.owntone import OwntoneUpdater
 
 __author__ = """AngellusMortis"""
 __email__ = "cbailey@mort.is"
